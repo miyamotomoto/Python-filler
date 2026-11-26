@@ -8,10 +8,9 @@ igra=1    #ciji je potez 1 igrac 1, 2 igrac 2
 
 #  Unos dimenzije table N (2-30) i broja K (2-15).
 #  Implementirati unos početnih parametara igre.
-def makeBoard(numColors=2, N=2):
-    board = [[[random.randint(2,numColors) ,0]for i in range(N)] for j in range(N)]
+def makeBoard(N, numColors):
 
-    print(board)
+    board = [[[random.randint(0,numColors-1) ,0]for i in range(N)] for j in range(N)]
 
     #board[0][0]  [0]  -boja
     #board[0][0]  [1] -vlasnik
@@ -19,14 +18,67 @@ def makeBoard(numColors=2, N=2):
     board[0][0][1]=1        #igrac 1
     board[N-1][N-1][1]=2    #igrac 2
 
-    print(board)
-
     return board
+
+
+#Evo predloga za izmenu tj "dodatak"
+
+def createGameState(board, numColors,N,currentPlayer = 1):
+    return {
+        "board":board,
+        "N":N,    
+        "numColors":numColors,
+        "currentPlayer":currentPlayer
+    }
+
+def createInitialState(N,numColors,firstPlayer=1):
+    board = makeBoard(N,numColors)
+    return createGameState(board,numColors,N,firstPlayer)
+
+def inputGameParameters():
+    while True:
+        try:
+            N = int(input("Unesite dimenziju table (od 2 do 30)"))
+            if 2<=N<=30:
+                break
+            print("N mora biti izmedju 2 i 30!")
+        except ValueError:
+            print("Unos mora biti ceo broj!")
+
+    while True:
+        try:
+            K = int(input("Unesite broj boja na tabli (od 2 do 15)"))
+            if 2<=K<=15:
+                break
+            print("K mora biti izmedju 2 i 15!")
+        except ValueError:
+            print("Unos mora biti ceo broj!")
+
+    while True:
+        prvi = input("Odredite ko igra prvi: c=covek ili r=racunar").strip().lower()
+        if prvi in ("c","r"):
+            break
+        print("Unesite c ili r!")
+    if prvi == "c":
+        players = {1:"covek", 2:"racunar"}
+    else:
+        players = {1:"racunar",2:"covek"}
+
+    while True:
+        try:
+            firstToPlay = int(input("Koji igrac zapocinje igru? (1=prvi igrac ili 2=drugi igrac)"))
+            if firstToPlay in (1,2):
+                break
+            print("Unesite 1 ili 2!")
+        except ValueError:
+            print("Unos mora biti ceo broj!")
+
+    return N,K,players,firstToPlay
 
 # ili nema dozvoljen potez.
 #  Vratiti samo boje kojima igrač na potezu osvaja bar jedno novo polje ili može da preuzme
 # protivnički region.
-def legalMoves(board):
+def legalMoves(board):   #sad mora da se menja zbog state(stanja)
     legalMoves = list()
 
     # igrac 1
@@ -76,7 +128,7 @@ def legalMoves(board):
     return legalMoves
 #Da li je jedan igrač preuzeo sva polja protivničkog regiona
 
-def endOfGame(board):
+def endOfGame(board):   #i ovo mora da se menja onda
     igrac1 = 0
     igrac2 = 0
 
@@ -113,8 +165,6 @@ def displayBoard(board):
             print(f"[{boja} {vlasnik}]", end=" ")
 
         print()
-
-
 
 board = makeBoard(8, 5)
 displayBoard(board)
