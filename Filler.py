@@ -21,8 +21,8 @@ def makeBoard(N, numColors):
     return board
 
 
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 #Evo predloga za izmenu tj "dodatak"
-
 def createGameState(board, numColors,N,currentPlayer = 1):
     return {
         "board":board,
@@ -34,11 +34,14 @@ def createGameState(board, numColors,N,currentPlayer = 1):
 def createInitialState(N,numColors,firstPlayer=1):
     board = makeBoard(N,numColors)
     return createGameState(board,numColors,N,firstPlayer)
+#Do ovde je taj prvi predlog za dictionary
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 
 def inputGameParameters():
     while True:
         try:
-            N = int(input("Unesite dimenziju table (od 2 do 30)"))
+            N = int(input("Unesite dimenziju table (od 2 do 30) "))
             if 2<=N<=30:
                 break
             print("N mora biti izmedju 2 i 30!")
@@ -47,7 +50,7 @@ def inputGameParameters():
 
     while True:
         try:
-            K = int(input("Unesite broj boja na tabli (od 2 do 15)"))
+            K = int(input("Unesite broj boja na tabli (od 2 do 15) "))
             if 2<=K<=15:
                 break
             print("K mora biti izmedju 2 i 15!")
@@ -55,7 +58,7 @@ def inputGameParameters():
             print("Unos mora biti ceo broj!")
 
     while True:
-        prvi = input("Odredite ko igra prvi: c=covek ili r=racunar").strip().lower()
+        prvi = input("Odredite ko igra prvi: c=covek ili r=racunar ").strip().lower()
         if prvi in ("c","r"):
             break
         print("Unesite c ili r!")
@@ -66,7 +69,7 @@ def inputGameParameters():
 
     while True:
         try:
-            firstToPlay = int(input("Koji igrac zapocinje igru? (1=prvi igrac ili 2=drugi igrac)"))
+            firstToPlay = int(input("Koji igrac zapocinje igru? (1=prvi igrac ili 2=drugi igrac) "))
             if firstToPlay in (1,2):
                 break
             print("Unesite 1 ili 2!")
@@ -128,6 +131,39 @@ def legalMoves(board):   #sad mora da se menja zbog state(stanja)
     return legalMoves
 #Da li je jedan igrač preuzeo sva polja protivničkog regiona
 
+
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+#izmenjen legalMoves sa stanjima umesto igra globalnom
+'''def neighbors(i,j,N):
+    if i > 0:
+        yield (i-1,j)
+    if i < N-1:
+        yield (i+1,j)
+    if j > 0:
+        yield (i,j-1)
+    if j< N-1:
+        yield (i,j+1)
+
+def legalMoves(state):
+    board = state["board"]
+    N = state["N"]
+    player = state["currentPlayer"]
+
+    colors = set()
+
+    for i in range(N):
+        for j in range(N):
+            if board[i][j][1] != player:
+                continue
+            for ni, nj in neighbors(i,j,N):
+                color, owner = board[ni][nj]
+                if owner != player:
+                    colors.add(color)
+    return sorted(colors)'''
+#Do ovde je predlog nove legalMove funkcije sa stanjima
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
 def endOfGame(board):   #i ovo mora da se menja onda
     igrac1 = 0
     igrac2 = 0
@@ -154,6 +190,39 @@ def endOfGame(board):   #i ovo mora da se menja onda
     return 0         #ako niko ne pobedi vrati 0
 
 
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+#Predlog izmene endOfGame sa stanjima
+'''def endOfGame(state):
+    board = state["board"]
+    N = state["N"]
+
+    count1 = 0
+    count2 = 0
+    for i in range(N):
+        for j in range(N):
+            owner = board[i][j][1]
+            if owner == 1:
+                count1 += 1
+            elif owner == 2:
+                count2 += 1
+
+    if count1 == 0:
+        return 2
+    if count2 == 0:
+        return 1
+
+    if len(legalMoves(state)) == 0:
+        if count1 > count2:
+            return 1
+        if count2 > count1:
+            return 2
+        return 3
+
+    return 0'''
+#Kraj predloga za izmenu
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
 #  Implementirati funkcije koje obezbeđuju prikaz proizvoljnog stanja problema (igre).
 def displayBoard(board):
     for i in range(len(board)):
@@ -166,10 +235,10 @@ def displayBoard(board):
 
         print()
 
-board = makeBoard(8, 5)
+'''board = makeBoard(8, 5)
 displayBoard(board)
 print(endOfGame(board))
-print(legalMoves(board))
+print(legalMoves(board))'''
 
 
 #  Vratiti samo boje kojima igrač na potezu osvaja bar jedno novo polje ili može da preuzme
