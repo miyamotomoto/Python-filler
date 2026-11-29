@@ -199,4 +199,168 @@ inputMove(state)
 # pripadanje regionu igrača.
 
 
+##OVO MI GPT NAPRAVIO
 
+
+import tkinter as tk
+
+# Boje koje odgovaraju brojevima u matrici
+PALETTE = [
+    "#E96B50",  # 0 - narandzasto-crvena
+    "#F5C85B",  # 1 - zuta
+    "#A5CC6B",  # 2 - zelena
+    "#9271C2",  # 3 - ljubicasta
+    "#F49B48",  # 4 - narandzasta
+    "#43B5C2",  # 5 - tirkizna
+    "#507BBE",  # 6 - plava
+    "#D66AA5",  # 7 - roze
+    "#B9A1D5",
+    "#8CC7A0",
+    "#D5A36B",
+    "#A0A0A0",
+    "#E5A0A0",
+    "#80B8A0",
+    "#777777"
+]
+
+
+def displayGUI(state):
+    root = tk.Tk()
+    root.title("Filler - igra")
+
+    board = state["board"]
+    N = state["N"]
+    K = state["numColors"]
+
+    cellSize = 45
+    gap = 4
+    margin = 10
+
+    boardSize = N * (cellSize + gap) + margin * 2
+
+    selectedColor = tk.IntVar(value=-1)
+
+    # Naslov
+    title = tk.Label(
+        root,
+        text="FILLER",
+        font=("Arial", 20, "bold")
+    )
+    title.pack(pady=10)
+
+    # Canvas za tablu
+    canvas = tk.Canvas(
+        root,
+        width=boardSize,
+        height=boardSize,
+        bg="#E8EDF3",
+        highlightthickness=0
+    )
+    canvas.pack(padx=10, pady=10)
+
+    def drawBoard():
+        canvas.delete("all")
+
+        for i in range(N):
+            for j in range(N):
+
+                color, owner = board[i][j]
+
+                x1 = margin + j * (cellSize + gap)
+                y1 = margin + i * (cellSize + gap)
+                x2 = x1 + cellSize
+                y2 = y1 + cellSize
+
+                # Crtanje polja
+                canvas.create_rectangle(
+                    x1, y1, x2, y2,
+                    fill=PALETTE[color],
+                    outline="white",
+                    width=2
+                )
+
+                # Oznaka vlasnika
+                if owner != 0:
+                    radius = 13
+                    cx = (x1 + x2) / 2
+                    cy = (y1 + y2) / 2
+
+                    if owner == 1:
+                        fill = "black"
+                        textColor = "white"
+                        label = "P1"
+                    else:
+                        fill = "white"
+                        textColor = "black"
+                        label = "P2"
+
+                    canvas.create_oval(
+                        cx - radius, cy - radius,
+                        cx + radius, cy + radius,
+                        fill=fill,
+                        outline="#555555",
+                        width=2
+                    )
+
+                    canvas.create_text(
+                        cx, cy,
+                        text=label,
+                        fill=textColor,
+                        font=("Arial", 9, "bold")
+                    )
+
+    # Informacija o potezu
+    playerLabel = tk.Label(
+        root,
+        text=f"Na potezu je igrac P{state['currentPlayer']}",
+        font=("Arial", 13)
+    )
+    playerLabel.pack(pady=5)
+
+    # Izbor boje
+    colorLabel = tk.Label(
+        root,
+        text="Izaberite boju:",
+        font=("Arial", 11)
+    )
+    colorLabel.pack(pady=5)
+
+    paletteFrame = tk.Frame(root)
+    paletteFrame.pack(pady=10)
+
+    def chooseColor(color):
+        legal = legalMoves(state)
+
+        if color not in legal:
+            colorLabel.config(
+                text="Ta boja nije dozvoljena!",
+                fg="red"
+            )
+            return
+
+        selectedColor.set(color)
+
+        colorLabel.config(
+            text=f"Izabrana boja: {color}",
+            fg="black"
+        )
+
+        print("Izabrana boja:", color)
+
+    for color in range(K):
+        button = tk.Button(
+            paletteFrame,
+            bg=PALETTE[color],
+            width=4,
+            height=2,
+            relief="raised",
+            command=lambda c=color: chooseColor(c)
+        )
+        button.grid(row=0, column=color, padx=3)
+
+    drawBoard()
+
+    root.mainloop()
+
+
+displayGUI(state)
