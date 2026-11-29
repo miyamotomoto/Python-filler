@@ -15,11 +15,12 @@ def makeBoard(N, numColors):
     return board
 
 #Evo predloga za izmenu tj "dodatak"
-def createGameState(board, numColors,N,currentPlayer = 1):
+def createGameState(board, numColors,N,firstPlayer,currentPlayer = 1):
     return {
         "board":board,
         "N":N,    
         "numColors":numColors,
+        "player":firstPlayer,
         "currentPlayer":currentPlayer    #1 ili 2
     }
 
@@ -72,64 +73,6 @@ def inputGameParameters():
 
     return N,K,players,firstToPlay
 
-# ili nema dozvoljen potez.
-#  Vratiti samo boje kojima igrač na potezu osvaja bar jedno novo polje ili može da preuzme
-# protivnički region.
-def legalMoves(board,cp):   #sad mora da se menja zbog state(stanja)
-    legalMoves = list()
-
-    #igra = state["currentPlayer"]
-    igra = cp   #razlog zasto sam ovako je da moze kasnije da se zove za razlicita stanja
-
-    # igrac 1
-    if igra == 1:
-        for i in range(len(board)):           #kolona
-            for j in range(len(board[i])):    #vrsta
-                if board[i][j][1]==1:               #treba da se doda and
-
-                    color=board[i][j][0]
-                    # gore
-                    if i > 0 and board[i-1][j][1]==0 and board[i-1][j][0]!=color :
-                        legalMoves.append((i-1, j))
-
-                    # dole
-                    if i < len(board)-1 and board[i+1][j][1]==0 and board[i+1][j][0]!=color :
-                        legalMoves.append((i+1, j))
-
-                    # levo
-                    if j > 0 and board[i][j-1][1]==0 and board[i][j-1][0]!=color:
-                        legalMoves.append((i, j-1))
-
-                    # desno
-                    if j < len(board[i])-1 and board[i][j+1][1]==0 and board[i][j+1][0]!=color:
-                        legalMoves.append((i, j+1))
-
-    # igrac 2
-    if igra == 2:
-        for i in range(len(board)):
-            for j in range(len(board[i])):
-                if board[i][j][1] == 2:
-
-                    color = board[i][j][0]
-                    # gore
-                    if i > 0 and board[i-1][j][1]==0 and board[i-1][j][0]!=color :
-                        legalMoves.append((i-1, j))
-
-                    # dole
-                    if i < len(board)-1 and board[i+1][j][1]==0 and board[i+1][j][0]!=color :
-                        legalMoves.append((i+1, j))
-
-                    # levo
-                    if j > 0 and board[i][j-1][1]==0 and board[i][j-1][0]!=color :
-                        legalMoves.append((i, j-1))
-
-                    # desno
-                    if j < len(board[i])-1 and board[i][j+1][1]==0 and board[i][j+1][0]!=color :
-                        legalMoves.append((i, j+1))
-
-    return legalMoves
-#Da li je jedan igrač preuzeo sva polja protivničkog regiona
-
 
 #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 #izmenjen legalMoves sa stanjima umesto igra globalnom
@@ -146,7 +89,7 @@ def neighbors(i,j,N):
 
 #  Vratiti samo boje kojima igrač na potezu osvaja bar jedno novo polje ili može da preuzme
 # protivnički region.
-def legalColors(state):
+def legalMoves(state):
     board = state["board"]
     N = state["N"]
     player = state["currentPlayer"]
@@ -160,7 +103,7 @@ def legalColors(state):
             for ni, nj in neighbors(i,j,N):
                 color, owner = board[ni][nj]
                 if owner != player:
-                    colors.add(color)
+                    colors.add(color)   #ovo je sa opccijom da ga pojede protivnik
     return sorted(colors)
 #Do ovde je predlog nove legalMove funkcije sa stanjima
 #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -188,7 +131,7 @@ def endOfGame(state):
     if count2 == 0:
         return 1
 
-    if len(legalColors(state)) == 0:
+    if len(legalMoves(state)) == 0:
         if count1 > count2:
             return 1
         elif count2 > count1:
@@ -197,7 +140,28 @@ def endOfGame(state):
 
     return 0
 
+#  Realizovati funkcije za unos poteza.
+#  Potez se sastoji od izbora boje.
+def inputMove(state):
+    while True:
+        legal = legalMoves(state)
 
+        if len(legal) == 0:
+            print("Nema dostupnih poteza!")
+            return None
+
+        print("Dozvoljene boje:", legal)
+
+        try:
+            color = int(input("Izaberite boju: "))
+
+            if color in legal:
+                return color
+
+            print("Nedozvoljena boja! Pokusajte ponovo.")
+
+        except ValueError:
+            print("Morate uneti ceo broj!")
 
 
 #  Implementirati funkcije koje obezbeđuju prikaz proizvoljnog stanja problema (igre).
@@ -208,22 +172,31 @@ def displayBoard(board):
             boja = board[i][j][0]
             vlasnik = board[i][j][1]
 
-            print(f"[{boja} {vlasnik}]", end=" ")
+            if vlasnik == 0:
+                tacka = " "
+            elif vlasnik == 1:
+                tacka = "○"
+            else:
+                tacka = "●"
+
+            print(f"[{boja}{tacka}]", end=" ")
 
         print()
 
-board = makeBoard(8, 5)
-state=createGameState(board,inputGameParameters())
+
+N, K, players, firstToPlay = inputGameParameters()     #players = {1:"covek", 2:"racunar"}
+board = makeBoard(N, K)                                #firstToPlay 1 ili 2
+state = createGameState(board,K,N, players,firstToPlay)
 
 displayBoard(board)
-print(endOfGame(board))
-print(legalMoves(board))
+print(endOfGame(state))
+print(legalMoves(state))
+inputMove(state)
 
 
 
-#  Omogućiti izbor koji igrač igra prvi (P1 ili P2).
 #  Prikaz boje neutralnih polja, kao i boja regiona igrača, sa crnim ili belim tačkicama, koje označavaju
 # pripadanje regionu igrača.
-#  Realizovati funkcije za unos poteza.
-#  Potez se sastoji od izbora boje.
-#  Realizovati funkcije koje proveravaju da li je unos poteza ispravan.
+
+
+
