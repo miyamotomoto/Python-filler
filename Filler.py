@@ -1,38 +1,40 @@
-# Definisati strukturu podataka za predstavljanje stanja igre.,Za svako polje potrebno je sačuvati boju
-# i vlasnika (neutralno, P1 ili P2).matrica sa celim brojem od 2-15(boje) i 0 neutralno 1 igrac 1 2 igrac 2
 import random
+import tkinter as tk
 
-igra=1    #ciji je potez 1 igrac 1, 2 igrac 2
+PALETTE = [
+    "#E96B50",  # 0 - narandzasto-crvena
+    "#F5C85B",  # 1 - zuta
+    "#A5CC6B",  # 2 - zelena
+    "#9271C2",  # 3 - ljubicasta
+    "#F49B48",  # 4 - narandzasta
+    "#43B5C2",  # 5 - tirkizna
+    "#507BBE",  # 6 - plava
+    "#D66AA5",  # 7 - roze
+    "#B9A1D5",
+    "#8CC7A0",
+    "#D5A36B",
+    "#A0A0A0",
+    "#E5A0A0",
+    "#80B8A0",
+    "#777777"
+]
 
-#  Unos dimenzije table N (2-30) i broja K (2-15).
-#  Implementirati unos početnih parametara igre.
 def makeBoard(N, numColors):
-    board = [[[random.randint(0,numColors-1) ,0]for i in range(N)] for j in range(N)]
+    board = [[[random.randint(0,numColors-1) ,0]for _ in range(N)] for _ in range(N)]
 
     board[0][0][1]=1        #igrac 1 board[0][0]  [0]  -boja
     board[N-1][N-1][1]=2    #igrac 2 board[0][0]  [1] -vlasnik
 
     return board
 
-#Evo predloga za izmenu tj "dodatak"
-def createGameState(board, numColors,N,firstPlayer,currentPlayer = 1):
+def createGameState(board, numColors,N,currentPlayer = 1):
     return {
         "board":board,
         "N":N,    
         "numColors":numColors,
-        "player":firstPlayer,
         "currentPlayer":currentPlayer    #1 ili 2
     }
 
-#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# #ne kapiram sto ima 2 funkcije za pravljenje game statea moze u createGameState(makeBoard(N,NumColors))
-# def createInitialState(N,numColors,firstPlayer=1):
-#     board = makeBoard(N,numColors)
-#     return createGameState(board,numColors,N,firstPlayer)
-# #Do ovde je taj prvi predlog za dictionary
-# #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-#  Omogućiti izbor koji igrač igra prvi (P1 ili P2).
 def inputGameParameters():
     while True:
         try:
@@ -73,10 +75,6 @@ def inputGameParameters():
 
     return N,K,players,firstToPlay
 
-
-#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-#izmenjen legalMoves sa stanjima umesto igra globalnom
-#ovo vraca boje umesto legalne pokrete za nekog igraca
 def neighbors(i,j,N):
     if i > 0:
         yield (i-1,j)
@@ -87,27 +85,41 @@ def neighbors(i,j,N):
     if j< N-1:
         yield (i,j+1)
 
-#  Vratiti samo boje kojima igrač na potezu osvaja bar jedno novo polje ili može da preuzme
-# protivnički region.
 def legalMoves(state):
     board = state["board"]
     N = state["N"]
     player = state["currentPlayer"]
+    opponent = 2 if player == 1 else 1
 
-    colors = set()
+    own_colors = {
+        board[i][j][0]
+        for i in range(N)
+        for j in range(N)
+        if board[i][j][1] == player
+    }
+
+    touches_opponent = False
+    candidate_colors = set()
 
     for i in range(N):
         for j in range(N):
             if board[i][j][1] != player:
                 continue
-            for ni, nj in neighbors(i,j,N):
+            for ni, nj in neighbors(i, j, N):
                 color, owner = board[ni][nj]
-                if owner != player:
-                    colors.add(color)   #ovo je sa opccijom da ga pojede protivnik
-    return sorted(colors)
-#Do ovde je predlog nove legalMove funkcije sa stanjima
-#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                if owner == opponent:
+                    touches_opponent = True
+                    candidate_colors.add(color)
+                elif owner == 0 and color not in own_colors:
+                    candidate_colors.add(color)
 
+    if touches_opponent:
+        for i in range(N):
+            for j in range(N):
+                if board[i][j][1] == opponent:
+                    candidate_colors.add(board[i][j][0])
+
+    return sorted(candidate_colors)
 
 def endOfGame(state):
     board = state["board"]
@@ -140,115 +152,69 @@ def endOfGame(state):
 
     return 0
 
-#  Realizovati funkcije za unos poteza.
-#  Potez se sastoji od izbora boje.
 def inputMove(state):
-    while True:
         legal = legalMoves(state)
 
         if len(legal) == 0:
             print("Nema dostupnih poteza!")
             return None
+        while True:
+            print("Dozvoljene boje:", legal)
 
-        print("Dozvoljene boje:", legal)
+            try:
+                color = int(input("Izaberite boju: "))
 
-        try:
-            color = int(input("Izaberite boju: "))
+                if color in legal:
+                    return color
 
-            if color in legal:
-                return color
+                print("Nedozvoljena boja! Pokusajte ponovo.")
 
-            print("Nedozvoljena boja! Pokusajte ponovo.")
+            except ValueError:
+                print("Morate uneti ceo broj!")
 
-        except ValueError:
-            print("Morate uneti ceo broj!")
+def displayBoard(state):
+    board = state["board"]
 
-
-#  Implementirati funkcije koje obezbeđuju prikaz proizvoljnog stanja problema (igre).
-def displayBoard(board):
-    for i in range(len(board)):
-        for j in range(len(board[i])):
-
-            boja = board[i][j][0]
-            vlasnik = board[i][j][1]
-
-            if vlasnik == 0:
+    for i in range(state["N"]):
+        for color, owner in board[i]:
+            if owner == 0:
                 tacka = " "
-            elif vlasnik == 1:
-                tacka = "○"
-            else:
+            elif owner == 1:
                 tacka = "●"
+            else:
+                tacka = "○"
 
-            print(f"[{boja}{tacka}]", end=" ")
+            print(f"[{color}{tacka}]", end=" ")
 
         print()
 
-
-N, K, players, firstToPlay = inputGameParameters()     #players = {1:"covek", 2:"racunar"}
-board = makeBoard(N, K)                                #firstToPlay 1 ili 2
-state = createGameState(board,K,N, players,firstToPlay)
-
-displayBoard(board)
-print(endOfGame(state))
-print(legalMoves(state))
-inputMove(state)
-
-
-
-#  Prikaz boje neutralnih polja, kao i boja regiona igrača, sa crnim ili belim tačkicama, koje označavaju
-# pripadanje regionu igrača.
-
-
-##OVO MI GPT NAPRAVIO
-
-
-import tkinter as tk
-
-# Boje koje odgovaraju brojevima u matrici
-PALETTE = [
-    "#E96B50",  # 0 - narandzasto-crvena
-    "#F5C85B",  # 1 - zuta
-    "#A5CC6B",  # 2 - zelena
-    "#9271C2",  # 3 - ljubicasta
-    "#F49B48",  # 4 - narandzasta
-    "#43B5C2",  # 5 - tirkizna
-    "#507BBE",  # 6 - plava
-    "#D66AA5",  # 7 - roze
-    "#B9A1D5",
-    "#8CC7A0",
-    "#D5A36B",
-    "#A0A0A0",
-    "#E5A0A0",
-    "#80B8A0",
-    "#777777"
-]
-
-
 def displayGUI(state):
     root = tk.Tk()
-    root.title("Filler - igra")
+    root.title("Borba za teritoriju - igra")
 
     board = state["board"]
     N = state["N"]
     K = state["numColors"]
+    legal = legalMoves(state)
 
-    cellSize = 45
-    gap = 4
+    screenH = root.winfo_screenheight()
+    screenW = root.winfo_screenwidth()
+    availableH = max(220, int(screenH * 0.62))
+    availableW = max(220, int(screenW * 0.85))
+    maxBoardPx = min(availableH, availableW, 700)
+
+    gap = 2 if N >= 18 else 4
     margin = 10
+    cellSize = max(10, (maxBoardPx - margin * 2 - gap * (N - 1)) // N)
+    boardSize = N * cellSize + (N - 1) * gap + margin * 2
 
-    boardSize = N * (cellSize + gap) + margin * 2
-
-    selectedColor = tk.IntVar(value=-1)
-
-    # Naslov
     title = tk.Label(
         root,
-        text="FILLER",
+        text="Borba za teritoriju",
         font=("Arial", 20, "bold")
     )
     title.pack(pady=10)
 
-    # Canvas za tablu
     canvas = tk.Canvas(
         root,
         width=boardSize,
@@ -271,7 +237,6 @@ def displayGUI(state):
                 x2 = x1 + cellSize
                 y2 = y1 + cellSize
 
-                # Crtanje polja
                 canvas.create_rectangle(
                     x1, y1, x2, y2,
                     fill=PALETTE[color],
@@ -279,37 +244,32 @@ def displayGUI(state):
                     width=2
                 )
 
-                # Oznaka vlasnika
                 if owner != 0:
-                    radius = 13
+                    radius = cellSize * 0.28
                     cx = (x1 + x2) / 2
                     cy = (y1 + y2) / 2
 
-                    if owner == 1:
-                        fill = "black"
-                        textColor = "white"
-                        label = "P1"
-                    else:
-                        fill = "white"
-                        textColor = "black"
-                        label = "P2"
+                    dotFill = "black" if owner == 1 else "white"
+                    dotOutline = "#222222" if owner == 2 else "black"
 
                     canvas.create_oval(
                         cx - radius, cy - radius,
                         cx + radius, cy + radius,
-                        fill=fill,
+                        fill=dotFill,
                         outline="#555555",
                         width=2
                     )
 
-                    canvas.create_text(
-                        cx, cy,
-                        text=label,
-                        fill=textColor,
-                        font=("Arial", 9, "bold")
-                    )
+                    if cellSize >= 28 and ((i == 0 and j == 0) or (i == N - 1 and j == N - 1)):
+                        label = "P1" if owner == 1 else "P2"
+                        textColor = "white" if owner == 1 else "black"
+                        canvas.create_text(
+                            cx, cy,
+                            text=label,
+                            fill=textColor,
+                            font=("Arial", 8, "bold")
+                        )
 
-    # Informacija o potezu
     playerLabel = tk.Label(
         root,
         text=f"Na potezu je igrac P{state['currentPlayer']}",
@@ -317,7 +277,6 @@ def displayGUI(state):
     )
     playerLabel.pack(pady=5)
 
-    # Izbor boje
     colorLabel = tk.Label(
         root,
         text="Izaberite boju:",
@@ -338,8 +297,6 @@ def displayGUI(state):
             )
             return
 
-        selectedColor.set(color)
-
         colorLabel.config(
             text=f"Izabrana boja: {color}",
             fg="black"
@@ -347,20 +304,41 @@ def displayGUI(state):
 
         print("Izabrana boja:", color)
 
+    swatchSize = 34 if K <= 10 else 26
+    pad = 4 if K <= 10 else 2
+
     for color in range(K):
-        button = tk.Button(
+        allowed = color in legal
+        swatch = tk.Canvas(
             paletteFrame,
+            width=swatchSize,
+            height=swatchSize,
             bg=PALETTE[color],
-            width=4,
-            height=2,
-            relief="raised",
-            command=lambda c=color: chooseColor(c)
+            highlightthickness=1,
+            highlightbackground="#444444" if allowed else "#999999",
+            cursor="hand2" if allowed else "arrow"
         )
-        button.grid(row=0, column=color, padx=3)
+
+        if not allowed:
+            m = max(5, swatchSize // 5)
+            swatch.create_line(
+                m, m, swatchSize - m, swatchSize - m,
+                fill="#222222", width=2
+            )
+            swatch.create_line(
+                swatchSize - m, m, m, swatchSize - m,
+                fill="#222222", width=2
+            )
+
+        swatch.bind("<Button-1>", lambda e, c=color: chooseColor(c))
+        swatch.grid(row=0, column=color, padx=pad)
 
     drawBoard()
-
     root.mainloop()
 
+if __name__ == "__main__":
+    N, K, players, firstToPlay = inputGameParameters()    # players = {1:"covek", 2:"racunar"}
+    board = makeBoard(N, K)
+    state = createGameState(board, K, N, firstToPlay)     # firstToPlay: 1 ili 2
 
-displayGUI(state)
+    displayGUI(state)
