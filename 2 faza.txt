@@ -1,0 +1,30 @@
+
+def connectBoard(state,color=-1):          #kada je -1 tad je za inicijalnu tabelu
+    board = state["board"]
+    N=state["N"]
+    player=state["currentPlayer"]
+    opponent = 2 if player == 1 else 1
+    end=-1
+
+    own_color=-1
+
+    for i in range(N):
+        for j in range(N):
+            if board[i][j][1] == player:
+                own_color = board[i][j][0]
+                break
+        if own_color != -1:                         #naso sopstvenu boju
+            break
+
+    while end !=1:                                  #treba da ponavlja ovo dok se ne desi da ni jednom ne promeni end=1 kad ne promeni
+        end=1
+        for i in range(N):
+            for j in range(N):
+                if board[i][j][1] != player:            #ako nije njegovo preskoci
+                    continue
+                for ni, nj in neighbors(i, j, N):       #ako je njegovo onda proveravamo komsije
+                    color, owner = board[ni][nj]
+
+                    if(color==own_color and owner != player):
+                        board[ni][nj][1]=player
+                        end=-1

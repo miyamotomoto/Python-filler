@@ -91,14 +91,15 @@ def legalMoves(state):
     player = state["currentPlayer"]
     opponent = 2 if player == 1 else 1
 
-    own_colors = {
-        board[i][j][0]
-        for i in range(N)
-        for j in range(N)
-        if board[i][j][1] == player
-    }
+    own_color=-1
+    for i in range(N):
+        for j in range(N):
+            if board[i][j][1] == player:
+                own_color=board[i][j][0]
+                break
+        if own_color!=-1:
+            break
 
-    touches_opponent = False
     candidate_colors = set()
 
     for i in range(N):
@@ -108,16 +109,9 @@ def legalMoves(state):
             for ni, nj in neighbors(i, j, N):
                 color, owner = board[ni][nj]
                 if owner == opponent:
-                    touches_opponent = True
+                    continue
+                elif owner == 0 and color != own_color:
                     candidate_colors.add(color)
-                elif owner == 0 and color not in own_colors:
-                    candidate_colors.add(color)
-
-    if touches_opponent:
-        for i in range(N):
-            for j in range(N):
-                if board[i][j][1] == opponent:
-                    candidate_colors.add(board[i][j][0])
 
     return sorted(candidate_colors)
 
@@ -157,6 +151,7 @@ def inputMove(state):
 
         if len(legal) == 0:
             print("Nema dostupnih poteza!")
+            #endOfGame(state)                #i nesto da izadje
             return None
         while True:
             print("Dozvoljene boje:", legal)
@@ -174,6 +169,8 @@ def inputMove(state):
 
 def displayBoard(state):
     board = state["board"]
+
+    #connectBoard(state)   ovo je ono za 2 deo
 
     for i in range(state["N"]):
         for color, owner in board[i]:
@@ -342,3 +339,4 @@ if __name__ == "__main__":
     state = createGameState(board, K, N, firstToPlay)     # firstToPlay: 1 ili 2
 
     displayGUI(state)
+    #displayBoard(state)
