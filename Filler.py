@@ -1,5 +1,6 @@
 import random
 import tkinter as tk
+from copy import deepcopy
 import SearchTree as ST
 
 PALETTE = [
@@ -149,6 +150,60 @@ def endOfGame(state):
         return 3
 
     return 0
+
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+#OD OVDE JE NOVO
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+# Odrediti sve dozvoljene boje i formirati sva moguća naredna stanja.
+
+
+def genState(state, color=-1):
+    board = deepcopy(state["board"])
+    N = state["N"]
+    player = state["currentPlayer"]
+    numColors = state["numColors"]
+    opponent = 2 if player == 1 else 1
+    end = -1
+    endOfGame = False
+
+    if (color <= numColors and color >= 0):
+
+        for i in range(N):
+            for j in range(N):
+                if board[i][j][1] == player:
+                    board[i][j][0] = color      # sve njegove boje postavlja na novu
+                                                # i ne menja vlasnika jer su vec njegove
+        while end != 1:
+            end = 1
+            for i in range(N):
+                for j in range(N):
+                    if board[i][j][1] != player:
+                        continue
+                    for ni, nj in neighbors(i, j, N):
+                        color_cell, owner = board[ni][nj]
+                        if (
+                                color_cell == color and owner != player):  # ako komsijska celija = novoizabranoj onda
+                            if owner == opponent:
+                                endOfGame = True
+                            board[ni][nj][1] = player
+                            end = -1
+    resultState = createGameState(board,numColors,N,opponent)
+
+    return resultState
+
+
+def gameStates(state):
+    candidate_colors = legalMoves(state)
+
+    states = {}
+
+    for color in candidate_colors:
+        states[color] = genState(state,color)
+
+    return states
+
+
 #
 # Napisati funkciju koja menja stanje igre nakon izbora boje.
 #  Pri promeni stanja osvojiti sva povezana neutralna polja izabrane boje i
@@ -161,6 +216,7 @@ def connectBoard(state,color=-1):          #kada je -1 tad je za inicijalnu tabe
     board = state["board"]
     N=state["N"]
     player=state["currentPlayer"]
+    numColors=state["numColors"]
     opponent = 2 if player == 1 else 1
     end=-1
     endOfGame=False
@@ -190,7 +246,7 @@ def connectBoard(state,color=-1):          #kada je -1 tad je za inicijalnu tabe
                                 endOfGame=True
                             board[ni][nj][1]=player                     #boja se ne menja jer je ==sopstvenoj
                             end=-1
-    elif(color <= 15 and color >=0):
+    elif(color <= numColors and color >=0):
         state["currentPlayer"]=opponent
         for i in range(N):
             for j in range(N):
@@ -210,11 +266,13 @@ def connectBoard(state,color=-1):          #kada je -1 tad je za inicijalnu tabe
                                  endOfGame=True
                              board[ni][nj][1]=player
                              end=-1
-
+    state["board"]=board
 
     return endOfGame
 
-
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+#DO OVDE JE NOVO
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 def inputMove(state):
         legal = legalMoves(state)
