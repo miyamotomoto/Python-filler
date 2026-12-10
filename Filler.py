@@ -165,7 +165,6 @@ def genState(state, color=-1):
     numColors = state["numColors"]
     opponent = 2 if player == 1 else 1
     end = -1
-    endOfGame = False
 
     if (color <= numColors and color >= 0):
 
@@ -184,8 +183,6 @@ def genState(state, color=-1):
                         color_cell, owner = board[ni][nj]
                         if (
                                 color_cell == color and owner != player):  # ako komsijska celija = novoizabranoj onda
-                            if owner == opponent:
-                                endOfGame = True
                             board[ni][nj][1] = player
                             end = -1
     resultState = createGameState(board,numColors,N,opponent)
