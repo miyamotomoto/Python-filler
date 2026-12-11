@@ -314,6 +314,35 @@ def evaluation(state,winner):
 
         gainL.add((c, len(gained)))
 
+        majority = 0
+        if countW > half:
+            majority = 1000
+        elif countL > half:
+            majority = -1000
 
-    
+        #ako odigra potez da ce ima vise
+        majority_leser=0
+        if(turn==winner and countW+max(gainW) > half):
+                majority_leser= 500
+        if turn==loser and countL+max(gainL)> half :
+            majority_leser = -500
+
+    bestW = max(gain for color, gain in gainW)
+    bestL = max(gain for color, gain in gainL)
+
+    optionsW = len(colorOptW)
+    optionsL = len(colorOptL)
+    #ovde imam listu boja i kolko uzima
+    #ciji je potez
+    #ko ima preko pola
+    #ko ima vise sa odigranim
+
+    return (
+            10 * (countW - countL)                                          #broj zauzetih
+            + 5 * (bestW - bestL)                                           #maks sto moze da uzme
+            + 3 * (optionsW - optionsL) * (1 if turn == winner else -1)     #razlika u opcijama
+            + majority                                                      #ko ima vecinu polja u smislu preko pola tabele zauzeto ako nema poteza to je pobeda
+            + majority_leser                                                #u sledecem koraku kad bi izabrao najoblju boju
+    )
+
 
