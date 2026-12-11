@@ -267,6 +267,151 @@ def connectBoard(state,color=-1):          #kada je -1 tad je za inicijalnu tabe
 
     return endOfGame
 
+
+def evaluation(state, winner):
+    N = state["N"]
+    turn = state["currentPlayer"]
+    board = state["board"]
+
+    half = N * N / 2
+    loser = 1 if winner == 2 else 2
+    win = 100000
+
+    countW = 0
+    countL = 0
+
+    colorW = -1
+    colorL = -1
+
+    colorOptW = set()
+    colorOptL = set()
+
+    setW = set()
+    setL = set()
+
+    # Broj polja i trenutne boje igraca
+    for i in range(N):
+        for j in range(N):
+            if board[i][j][1] == winner:
+                countW += 1
+                colorW = board[i][j][0]
+
+            elif board[i][j][1] == loser:
+                countL += 1
+                colorL = board[i][j][0]
+
+    # Okolna polja oba igraca
+    touching = False
+
+    for i in range(N):
+        for j in range(N):
+
+            if board[i][j][1] == winner:
+                for ni, nj in neighbors(i, j, N):
+                    color, owner = board[ni][nj]
+
+                    if owner == loser:
+                        touching = True
+                    elif owner == 0:
+                        setW.add((ni, nj))
+
+            elif board[i][j][1] == loser:
+                for ni, nj in neighbors(i, j, N):
+                    color, owner = board[ni][nj]
+
+                    if owner == 0:
+                        setL.add((ni, nj))
+
+    # Moguce boje za svakog igraca
+    for i, j in setW:
+        color, owner = board[i][j]
+
+        if color != colorW:
+            colorOptW.add(color)
+
+    for i, j in setL:
+        color, owner = board[i][j]
+
+        if color != colorL:
+            colorOptL.add(color)
+
+    # TERMINALNI CVOROVI
+
+    if countL == 0:
+        return win
+
+    if countW == 0:
+        return -win
+
+    if turn == winner and not colorOptW:
+        return win if countW > countL else -win
+
+    if turn == loser and not colorOptL:
+        return win if countW > countL else -win
+
+    if touching:
+        if turn == winner and colorL in colorOptW:
+            return win
+
+        if turn == loser and colorW in colorOptL:
+            return -win
+
+    # NE-TERMINALNI CVOROVI
+
+    # Broj polja koja igrac moze odmah da osvoji
+    gainW = set()
+    gainL = set()
+
+    for c in colorOptW:
+        gained = set()
+
+        for i, j in setW:
+            if board[i][j][1] == 0 and board[i][j][0] == c:
+                gained.add((i, j))
+
+        gainW.add((c, len(gained)))
+
+    for c in colorOptL:
+        gained = set()
+
+        for i, j in setL:
+            if board[i][j][1] == 0 and board[i][j][0] == c:
+                gained.add((i, j))
+
+        gainL.add((c, len(gained)))
+
+    # Najveci moguci dobitak
+    bestW = max((gain for color, gain in gainW), default=0)
+    bestL = max((gain for color, gain in gainL), default=0)
+
+    # Broj mogucih boja
+    optionsW = len(colorOptW)
+    optionsL = len(colorOptL)
+
+    # Trenutna vecina
+    majority = 0
+
+    if countW > half:
+        majority = 1000
+    elif countL > half:
+        majority = -1000
+
+    # Vecina nakon najboljeg moguceg poteza
+    majority_leser = 0
+
+    if turn == winner and countW + bestW > half:
+        majority_leser = 500
+
+    if turn == loser and countL + bestL > half:
+        majority_leser = -500
+
+    return (
+        10 * (countW - countL)
+        + 5 * (bestW - bestL)
+        + 3 * (optionsW - optionsL) * (1 if turn == winner else -1)
+        + majority
+        + majority_leser
+    )
 #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 #DO OVDE JE NOVO
 #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

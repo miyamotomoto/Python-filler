@@ -124,6 +124,32 @@ def testFunctions():
         testState["board"] != boardBeforeConnect
     )
 
+    # 9. TESTIRANJE HEURISTIKE
+
+    print("\n8. TESTIRANJE HEURISTIKE")
+
+    testState = deepcopy(state)
+
+    print("\nPocetno stanje:")
+    displayBoard(testState)
+
+    print("Heuristika za igraca 1:", evaluation(testState, 1))
+    print("Heuristika za igraca 2:", evaluation(testState, 2))
+
+    # Testiramo sve moguce poteze
+    states = gameStates(testState)
+
+    for color, childState in states.items():
+
+        print("\n--------------------------------")
+        print("Izabrana boja:", color)
+        print("Sledeci igrac:", childState["currentPlayer"])
+
+        displayBoard(childState)
+
+        print("Ocena za igraca 1:", evaluation(childState, 1))
+        print("Ocena za igraca 2:", evaluation(childState, 2))
+
     print("\n========== KRAJ TESTIRANJA ==========")
 
 
