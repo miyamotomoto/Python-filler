@@ -93,7 +93,7 @@ def connectBoard(state,color=-1):          #kada je -1 tad je za inicijalnu tabe
             for j in range(N):
                 if board[i][j][1] == player:
                     board[i][j][0]=color           #sve njegove boje postavlja na novu
-                                                   #i ne menja vlasnika jer su vec njegove
+                                                    #i ne menja vlasnika jer su vec njegove
         while end !=1:
             end=1
             for i in range(N):
@@ -101,12 +101,12 @@ def connectBoard(state,color=-1):          #kada je -1 tad je za inicijalnu tabe
                     if board[i][j][1] != player:
                         continue
                     for ni, nj in neighbors(i, j, N):
-                         color_cell, owner = board[ni][nj]
-                         if(color_cell==color and owner != player):   #ako komsijska celija = novoizabranoj onda
-                             if owner == opponent:
-                                 endOfGame=True
-                             board[ni][nj][1]=player
-                             end=-1
+                        color_cell, owner = board[ni][nj]
+                        if(color_cell==color and owner != player):   #ako komsijska celija = novoizabranoj onda
+                            if owner == opponent:
+                                endOfGame=True
+                            board[ni][nj][1]=player
+                            end=-1
     state["board"]=board
 
     return endOfGame
