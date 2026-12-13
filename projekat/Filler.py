@@ -278,7 +278,7 @@ def evaluation(state,winner):
     half=N*N/2
     touching=False
     loser= 1 if winner==2 else 2
-    win=100000
+    win=10000
 
     #broj polja koja poseduje svaki
     countW=0
@@ -311,10 +311,10 @@ def evaluation(state,winner):
                 continue
             for ni, nj in neighbors(i, j, N):
                 color_cell, owner = board[ni][nj]
-            if (owner == loser):
-                touching = True
-            elif owner == 0:
-                setW.add((ni,nj))
+                if (owner == loser):
+                    touching = True
+                elif owner == 0:
+                    setW.add((ni,nj))
 
     for i in range(N):
         for j in range(N):
@@ -349,9 +349,9 @@ def evaluation(state,winner):
         return win*(countW-countL)
 
     if touching:           #ako se dodiruju i igrac na stanju u legalnim pokretima ima protivnicku boju
-        if(turn==winner and colorOptW in colorL):
+        if(turn==winner and colorL in colorOptL):
             return win
-        if(turn==loser and colorOptL in colorW):
+        if(turn==loser and colorW in colorOptL):
             return -win
 
         #treba posle da obradi ovaj slucaj mozda sm nznm jos kk
@@ -384,21 +384,21 @@ def evaluation(state,winner):
 
         gainL.add((c, len(gained)))
 
-        majority = 0
-        if countW > half:
-            majority = 1000
-        elif countL > half:
-            majority = -1000
-
-        #ako odigra potez da ce ima vise
-        majority_leser=0
-        if(turn==winner and countW+max(gainW) > half):
-                majority_leser= 500
-        if turn==loser and countL+max(gainL)> half :
-            majority_leser = -500
+    majority = 0
+    if countW > half:
+        majority = 800
+    elif countL > half:
+        majority = -800
 
     bestW = max(gain for color, gain in gainW)
     bestL = max(gain for color, gain in gainL)
+
+        #ako odigra potez da ce ima vise
+    majority_leser=0
+    if(turn==winner and countW+bestW > half):
+         majority_leser= 500
+    if turn==loser and countL+bestL> half :
+         majority_leser = -500
 
     optionsW = len(colorOptW)
     optionsL = len(colorOptL)
